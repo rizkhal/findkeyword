@@ -1,26 +1,16 @@
 import { serve } from "bun";
 import index from "./index.html";
 
+// api endpoint's
+import x from './api/x';
+import youtube from './api/youtube'
+
 const server = serve({
   routes: {
     // Serve index.html for all unmatched routes.
     "/*": index,
-
-    "/api/hello": {
-      async GET(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "GET",
-        });
-      },
-      async PUT(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "PUT",
-        });
-      },
-    },
-
+    '/api/x': x,
+    '/api/youtube': youtube,
     "/api/hello/:name": async req => {
       const name = req.params.name;
       return Response.json({

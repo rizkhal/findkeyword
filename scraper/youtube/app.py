@@ -1,10 +1,7 @@
 import json
-import os
 import argparse
-import asyncio
 from datetime import datetime
 from pathlib import Path
-
 from yt_dlp import YoutubeDL
 
 

@@ -2,7 +2,6 @@ import argparse
 import inspect
 import asyncio
 
-
 def main():
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--platform", required=True, choices=["x", "youtube"])
