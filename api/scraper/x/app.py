@@ -71,7 +71,7 @@ async def run_x_scraper(
     start_date: str,
     num_days: int,
     download_media_flag: bool,
-    output_file: str = None,
+    output_file: str | None = None,
 ):
     os.makedirs(folder_path, exist_ok=True)
 

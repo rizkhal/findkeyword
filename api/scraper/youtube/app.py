@@ -1,4 +1,3 @@
-from typing import Optional
 from datetime import datetime
 from yt_dlp import YoutubeDL
 
@@ -21,7 +20,7 @@ def search(query: str, max_results: int = 10):
         )
 
 
-def get_best_thumbnail(item: Optional[dict]):
+def get_best_thumbnail(item: dict | None):
     if not item:
         return None
 
@@ -33,7 +32,7 @@ def get_best_thumbnail(item: Optional[dict]):
     return item.get("thumbnail")
 
 
-def fallback_thumbnail(video_id: Optional[str]):
+def fallback_thumbnail(video_id: str | None):
     if not video_id:
         return None
     return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
