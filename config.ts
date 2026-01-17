@@ -1,1 +1,1 @@
-export const API_BASE_URL = "http://103.74.5.44:80";
+export const API_BASE_URL = "https://osint.pengawasperikanan.or.id";
