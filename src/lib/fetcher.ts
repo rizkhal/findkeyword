@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "config";
+
 interface FetcherConfig {
   baseURL?: string;
   headers?: Record<string, string>;
@@ -11,7 +13,7 @@ interface RequestOptions {
 
 const fetcher = {
   config: {
-    baseURL: 'http://localhost:5000',
+    baseURL: API_BASE_URL,
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
@@ -65,7 +67,7 @@ const fetcher = {
     method: string,
     url: string,
     data?: any,
-    options: RequestOptions = {}
+    options: RequestOptions = {},
   ): Promise<T> {
     const headers = await this.prepareHeaders(options);
     const fullURL = this.buildURL(url, options.params);
@@ -83,8 +85,8 @@ const fetcher = {
           data instanceof FormData
             ? data
             : data
-            ? JSON.stringify(data)
-            : undefined,
+              ? JSON.stringify(data)
+              : undefined,
       };
 
       const response = await fetch(fullURL, requestOptions);
