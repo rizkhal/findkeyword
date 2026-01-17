@@ -1,0 +1,16 @@
+import fetcher from "@/lib/fetcher";
+import type { KeywordProfile } from "@/hooks/use-keyword-profile";
+
+export async function search(
+  profiles: KeywordProfile[],
+  { isForce = false }: { isForce?: boolean } = {},
+) {
+  const payload = profiles.map((p: any) => ({
+    source: p.source,
+    keywords: p.keywords,
+    settings: p.settings ?? {},
+    force: isForce,
+  }));
+
+  return fetcher.post("/api/search/all", payload);
+}

@@ -2,18 +2,10 @@
 
 set -e
 
-# Create virtual environment if it doesn't exist
-if [ ! -d "venv" ]; then
-  python3 -m venv venv
-  echo "📦 Virtual environment created"
-fi
-
 # Activate virtual environment
+python3 -m venv venv
 source venv/bin/activate
 echo "🚀 Virtual environment activated"
-
-# Upgrade pip
-pip install --upgrade pip
 
 # Install dependencies if requirements.txt exists
 if [ -f "requirements.txt" ]; then
