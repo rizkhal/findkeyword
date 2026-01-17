@@ -33,7 +33,7 @@ def get_best_thumbnail(item: Optional[dict]):
     return item.get("thumbnail")
 
 
-def fallback_thumbnail(video_id: str | None):
+def fallback_thumbnail(video_id: Optional[str]):
     if not video_id:
         return None
     return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
