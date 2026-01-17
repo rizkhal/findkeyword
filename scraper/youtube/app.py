@@ -75,7 +75,7 @@ async def download_media_with_retry(media, file_path, image_paths, retries=3):
 async def main():
     # Load credentials
     config = ConfigParser()
-    config.read('config.ini')
+    config.read('../config.ini')
     username = config['X']['username']
     email = config['X']['email']
     password = config['X']['password']
