@@ -1,10 +1,10 @@
 from flask import Blueprint, jsonify, request
-from scraper.youtube.sample import search_youtube
+from scraper.youtube.app import search_youtube
 
 youtube_blueprint = Blueprint("youtube", __name__)
 
 @youtube_blueprint.route("/search", methods=["POST"])
-def index():
+def search():
     body = request.get_json(silent=True) or {}
 
     query = body.get("query")

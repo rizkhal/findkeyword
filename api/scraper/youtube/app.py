@@ -1,15 +1,8 @@
-import json
-import argparse
 from datetime import datetime
-from pathlib import Path
 from yt_dlp import YoutubeDL
 
 
-BASE_DIR = Path(__file__).resolve().parent
-JSON_FILE = BASE_DIR / "results.json"
-
-
-def search_youtube(query: str, max_results: int = 50):
+def search(query: str, max_results: int = 10):
     ydl_opts = {
         "quiet": True,
         "skip_download": True,
@@ -18,52 +11,59 @@ def search_youtube(query: str, max_results: int = 50):
         "default_search": "ytsearch",
         "noplaylist": True,
         "nocheckcertificate": True,
-        "outtmpl": "%(id)s.%(ext)s",
     }
 
     with YoutubeDL(ydl_opts) as ydl:
-        result = ydl.extract_info(f"ytsearch{max_results}:{query}", download=False)
-
-    return result
-
-
-def save_to_json(data):
-    with open(JSON_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=4)
+        return ydl.extract_info(
+            f"ytsearch{max_results}:{query}",
+            download=False
+        )
 
 
-def main(query: str, max_results: int = 50):
-    print(f"[{datetime.now()}] Searching: {query}")
-    result = search_youtube(query, max_results)
+def get_best_thumbnail(item: dict | None):
+    if not item:
+        return None
 
-    # format output
+    thumbnails = item.get("thumbnails") or []
+    if thumbnails:
+        # ambil resolusi paling besar (biasanya di akhir)
+        return thumbnails[-1].get("url")
+
+    return item.get("thumbnail")
+
+
+def fallback_thumbnail(video_id: str | None):
+    if not video_id:
+        return None
+    return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+
+
+def search_youtube(query: str, max_results: int = 10):
+    raw = search(query, max_results)
+
     videos = []
-    for item in result.get("entries", []):
+    for item in raw.get("entries", []):
+        video_id = item.get("id")
+
+        thumbnail = (
+            get_best_thumbnail(item)
+            or fallback_thumbnail(video_id)
+        )
+
         videos.append({
-            "id": item.get("id"),
+            "id": video_id,
             "title": item.get("title"),
             "url": item.get("url"),
             "uploader": item.get("uploader"),
             "duration": item.get("duration"),
             "view_count": item.get("view_count"),
             "upload_date": item.get("upload_date"),
+            "thumbnail": thumbnail,
         })
 
-    payload = {
+    return {
         "query": query,
-        "searched_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "searched_at": datetime.utcnow().isoformat(),
         "results_count": len(videos),
         "videos": videos,
     }
-
-    save_to_json(payload)
-    print(f"[{datetime.now()}] Saved to {JSON_FILE}")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--query", required=True, type=str, help="Search query")
-    parser.add_argument("--max", default=50, type=int, help="Max results")
-    args = parser.parse_args()
-
-    main(args.query, args.max)
