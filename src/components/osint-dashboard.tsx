@@ -3,88 +3,35 @@
 import { useState } from "react"
 import SearchPanel from "@/components/search-panel"
 import DataDisplay from "@/components/data-display"
-import { TerminalIcon, ZapIcon, Activity, MonitorIcon, DotIcon } from "lucide-react"
+import { TerminalIcon, ZapIcon, MonitorIcon } from "lucide-react"
 import BeepAnimation from "./beep-animation"
+import fetcher from "@/lib/fetcher"
 
 type OsintDashboardProps = {}
 
-export function OsintDashboard({}: OsintDashboardProps) {
+export function OsintDashboard({ }: OsintDashboardProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [platform, setPlatform] = useState("x")
   const [results, setResults] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
 
   const handleSearch = async (query: string, selectedPlatform: string) => {
-    setSearchQuery(query)
-    setPlatform(selectedPlatform)
+    if (!query.trim()) return
+
     setLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      const mockData = generateMockData(query, selectedPlatform)
-      setResults(mockData)
-      setLoading(false)
-    }, 1200)
-  }
+    try {
+      const res = await fetcher.post("/api/youtube/search", {
+        query,
+        max_results: 50,
+      })
 
-  const generateMockData = (query: string, plat: string) => {
-    if (plat === "x") {
-      return [
-        {
-          id: 1,
-          source: "X (Twitter)",
-          author: "@techtrends",
-          content: `Latest insights about ${query}`,
-          timestamp: new Date(Date.now() - 2 * 60000).toISOString(),
-          engagement: 1240,
-        },
-        {
-          id: 2,
-          source: "X (Twitter)",
-          author: "@innovation_hub",
-          content: `Breaking: ${query} reaches new milestone`,
-          timestamp: new Date(Date.now() - 15 * 60000).toISOString(),
-          engagement: 3500,
-        },
-        {
-          id: 3,
-          source: "X (Twitter)",
-          author: "@dev_community",
-          content: `Discussion thread about ${query}`,
-          timestamp: new Date(Date.now() - 45 * 60000).toISOString(),
-          engagement: 892,
-        },
-      ]
-    } else {
-      return [
-        {
-          id: 1,
-          source: "YouTube",
-          author: "Tech Channel",
-          title: `Complete guide to ${query}`,
-          views: 125000,
-          duration: "45:30",
-          timestamp: new Date(Date.now() - 24 * 3600000).toISOString(),
-        },
-        {
-          id: 2,
-          source: "YouTube",
-          author: "Innovation Lab",
-          title: `${query} explained in detail`,
-          views: 87500,
-          duration: "32:15",
-          timestamp: new Date(Date.now() - 48 * 3600000).toISOString(),
-        },
-        {
-          id: 3,
-          source: "YouTube",
-          author: "Developer Insights",
-          title: `How to master ${query}`,
-          views: 156000,
-          duration: "58:45",
-          timestamp: new Date(Date.now() - 72 * 3600000).toISOString(),
-        },
-      ]
+      // asumsi response backend:
+      setResults(res.videos ?? [])
+    } catch (err: any) {
+      console.error(err)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -166,7 +113,7 @@ export function OsintDashboard({}: OsintDashboardProps) {
             ) : results.length > 0 ? (
               results.map((result, idx) => (
                 <div key={result.id} className="card-entrance">
-                  <DataDisplay data={result} platform={platform} />
+                  <DataDisplay data={result} platform={'youtube'} />
                 </div>
               ))
             ) : (

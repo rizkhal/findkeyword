@@ -29,19 +29,20 @@ export default function DataDisplay({ data, platform }: DataDisplayProps) {
           </div>
         </div>
 
-        <button
-          type="button"
+        <a
+          href={data.url}
+          target='blank'
           className="p-2 rounded border bg-background"
         >
           <ExternalLinkIcon className="w-4 h-4 text-muted-foreground" />
-        </button>
+        </a>
       </div>
 
       {/* Content */}
       {isXPlatform ? (
         <>
           <p className="text-sm font-medium text-muted-foreground mb-2">
-            @{data.author.replace("@", "")}
+            @{data.uploader.replace("@", "")}
           </p>
 
           <p className="text-sm text-foreground leading-relaxed mb-4">
@@ -61,8 +62,15 @@ export default function DataDisplay({ data, platform }: DataDisplayProps) {
         </>
       ) : (
         <>
-          <p className="text-sm font-medium text-muted-foreground mb-2">
-            {data.author}
+          <img
+            src={data.thumbnail}
+            alt={data.title}
+            className="w-full h-auto object-cover rounded-md bg-muted shrink-0"
+            loading="lazy"
+          />
+
+          <p className="text-sm font-medium text-muted-foreground my-2">
+            {data.uploader}
           </p>
 
           <h3 className="text-sm font-semibold text-foreground mb-3">
@@ -71,12 +79,9 @@ export default function DataDisplay({ data, platform }: DataDisplayProps) {
 
           <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground border-t pt-3">
             <span className="font-medium">
-              👁 {data.views.toLocaleString()}
+              👁 {data.view_count}
             </span>
             <span>⏱ {data.duration}</span>
-            <span>
-              {format(new Date(data.timestamp), "MMM dd, yyyy")}
-            </span>
           </div>
         </>
       )}
