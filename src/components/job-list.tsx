@@ -41,7 +41,7 @@ export default function JobList() {
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">Job History</h2>
+                <h2 className="text-lg font-mono">Job History</h2>
             </div>
 
             {isLoading && <Spinner />}

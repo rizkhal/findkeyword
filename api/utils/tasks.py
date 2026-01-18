@@ -24,15 +24,21 @@ PLATFORMS = {
 
 def save_to_db(job_id, platform, data):
     db = SessionLocal()
-    db.add(ScrapeResult(
-        job_id=job_id,
-        platform=platform,
-        data=data
-    ))
+    try:
+        db.add(ScrapeResult(
+            job_id=job_id,
+            platform=platform,
+            data=data
+        ))
+        db.commit()
+        log(job_id, f"Saved to db: {platform} in url {db.bind.url}")
 
-    db.commit()
-    db.close()
-
+    except Exception as e:
+        db.rollback()
+        log(job_id, f"Failed [{platform}]: {str(e)}")
+        raise
+    finally:
+        db.close()
 
 @celery.task
 def scrape_task(platform, params):

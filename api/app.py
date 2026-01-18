@@ -11,10 +11,10 @@ from routes.health import health_blueprint
 from routes.search import search_blueprint
 from routes.youtube import youtube_blueprint
 
-init_db()
-
 def create_app():
     app = Flask(__name__)
+
+    init_db()
 
     app.register_blueprint(sse_blueprint)
 
