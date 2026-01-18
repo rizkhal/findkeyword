@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { API_BASE_URL } from "config";
 
 type SSELog = {
   msg: string;
@@ -24,7 +25,7 @@ export function useSSEWithReconnect(jobId: string | null) {
 
     const connect = () => {
       setStatus("connecting");
-      const es = new EventSource(`http://localhost:5000/events/sse/${jobId}`);
+      const es = new EventSource(`${API_BASE_URL}/events/sse/${jobId}`);
       esRef.current = es;
 
       es.onopen = () => {
