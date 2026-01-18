@@ -1,37 +1,19 @@
 from twikit import Client, TooManyRequests
-from datetime import datetime, timedelta
+from twikit.errors import NotFound
+from datetime import datetime, timedelta, date
 from random import randint
-import aiofiles
-import json
 import os
 import httpx
 import asyncio
 import argparse
 
-DEFAULT_START_DATE = "2025-01-01"
-DEFAULT_NUM_DAYS = 2
+from .exception import RateLimitException, ConnectionException
+
+DEFAULT_START_DATE = date.today().isoformat()
+DEFAULT_NUM_DAYS = 1
 
 cookies_file = "cookies.json"
 folder_path = os.path.join(os.getcwd(), "images")
-
-class RateLimitException(Exception):
-    def __init__(self, retry_after=None, message="Rate limited"):
-        self.retry_after = retry_after
-        super().__init__(message)
-
-class ConnectionException(Exception):
-    def __init__(self, message="Connection failed"):
-        super().__init__(message)
-
-async def get_tweets(client, query, tweets):
-    if tweets is None:
-        print(f"{datetime.now()} - Searching tweets...")
-        return await client.search_tweet(query, product="Top")
-
-    wait_time = randint(5, 10)
-    print(f"{datetime.now()} - Fetching next page after {wait_time}s")
-    await asyncio.sleep(wait_time)
-    return await tweets.next()
 
 
 def load_cookies_or_fail(client):
@@ -45,18 +27,57 @@ def load_cookies_or_fail(client):
     client.load_cookies(cookies_file)
 
 
-async def save_json(file_path, data):
-    async with aiofiles.open(file_path, "w", encoding="utf-8") as f:
-        await f.write(json.dumps(data, ensure_ascii=False, indent=2))
+async def retry_async(
+    func,
+    *args,
+    retries: int = 3,
+    base_delay: int = 2,
+    backoff: float = 2.0,
+    retry_on: tuple = (Exception,),
+    **kwargs,
+):
+    """
+    Generic async retry helper.
+    """
+    last_exc = None
+
+    for attempt in range(1, retries + 1):
+        try:
+            return await func(*args, **kwargs)
+        except retry_on as exc:
+            last_exc = exc
+            delay = base_delay * (backoff ** (attempt - 1))
+            print(
+                f"{datetime.now()} - Retry {attempt}/{retries} after {delay:.1f}s "
+                f"due to {type(exc).__name__}: {exc}"
+            )
+            await asyncio.sleep(delay)
+
+    raise last_exc
 
 
-async def load_json(file_path):
-    if not os.path.exists(file_path):
-        return []
+async def get_tweets(client, query, tweets, retries=3):
+    """
+    Search tweet or paginate.
+    Retry on NotFound/Connection issues.
+    """
+    async def _get():
+        if tweets is None:
+            print(f"{datetime.now()} - Searching tweets...")
+            return await client.search_tweet(query, product="Top")
 
-    async with aiofiles.open(file_path, "r", encoding="utf-8") as f:
-        content = await f.read()
-        return json.loads(content) if content.strip() else []
+        wait_time = randint(5, 10)
+        print(f"{datetime.now()} - Fetching next page after {wait_time}s")
+        await asyncio.sleep(wait_time)
+        return await tweets.next()
+
+    return await retry_async(
+        _get,
+        retries=retries,
+        base_delay=2,
+        backoff=2.0,
+        retry_on=(NotFound, httpx.HTTPError, ConnectionError),
+    )
 
 
 async def download_media(media, path, image_paths, retries=3):
@@ -74,21 +95,30 @@ async def download_media(media, path, image_paths, retries=3):
     image_paths.append("failed")
 
 
+def run_x_scraper_sync(query, start_date, num_days, download_media_flag):
+    return asyncio.run(
+        run_x_scraper(
+            query=query,
+            start_date=start_date,
+            num_days=num_days,
+            download_media_flag=download_media_flag,
+        )
+    )
+
+
 async def run_x_scraper(
     query: str,
     start_date: str,
     num_days: int,
     download_media_flag: bool,
-    output_file: str | None = None,
 ):
     os.makedirs(folder_path, exist_ok=True)
 
     client = Client(language="en-US")
     load_cookies_or_fail(client)
 
-    # Kalau output_file diisi -> load existing
-    all_tweets = await load_json(output_file) if output_file else []
-    tweet_count = len(all_tweets)
+    all_tweets = []
+    tweet_count = 0
 
     start = datetime.strptime(start_date, "%Y-%m-%d")
 
@@ -103,14 +133,19 @@ async def run_x_scraper(
         while True:
             try:
                 tweets = await get_tweets(client, search_query, tweets)
+
             except TooManyRequests as e:
                 reset = datetime.fromtimestamp(e.rate_limit_reset)
                 retry_after = max(0, int((reset - datetime.now()).total_seconds()))
-                print(f"Rate limited. Retry after {int(retry_after)}s")
+                print(f"Rate limited. Retry after {retry_after}s")
                 raise RateLimitException(retry_after=retry_after)
-            
+
             except ConnectionError as e:
                 raise ConnectionException(str(e))
+
+            except Exception as e:
+                print(f"{datetime.now()} - Fatal error: {e}")
+                raise
 
             if not tweets:
                 break
@@ -146,16 +181,11 @@ async def run_x_scraper(
                 })
 
         all_tweets.extend(daily)
-
-        # Save only kalau output_file diisi
-        if output_file:
-            await save_json(output_file, all_tweets)
-
         print(f"{since}: {len(daily)} tweets")
 
     print(f"Done. Total tweets: {len(all_tweets)}")
-
     return all_tweets
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -164,7 +194,6 @@ if __name__ == "__main__":
     parser.add_argument("--start-date", default=DEFAULT_START_DATE, help="Start date (YYYY-MM-DD)")
     parser.add_argument("--days", type=int, default=DEFAULT_NUM_DAYS, help="Number of days to scrape")
     parser.add_argument("--download-media", action="store_true", help="Download media images")
-    parser.add_argument("--output", default="tweets.json", help="Output JSON file name")
 
     args = parser.parse_args()
 
@@ -174,6 +203,5 @@ if __name__ == "__main__":
             start_date=args.start_date,
             num_days=args.days,
             download_media_flag=args.download_media,
-            output_file=args.output,
         )
     )

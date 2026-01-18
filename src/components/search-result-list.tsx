@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import BeepAnimation from "./beep-animation";
 import { useQuery } from '@/hooks/use-query'
-import { useEffect } from "react";
 import Spinner from "./spinner/spinner";
 
 type YoutubeVideo = {
@@ -148,7 +147,7 @@ export function SearchResultsList({ results, isLoading }: IProps) {
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {r.data.videos.map((v) => (
+                                {/* {r.data.videos.length && r.data.videos.map((v) => (
                                     <div
                                         key={v.id}
                                         className="flex gap-3 border border-primary/10 p-3 bg-background/20 hover:bg-background/30 transition"
@@ -190,7 +189,7 @@ export function SearchResultsList({ results, isLoading }: IProps) {
                                             </div>
                                         </div>
                                     </div>
-                                ))}
+                                ))} */}
                             </div>
                         )}
                     </CardContent>

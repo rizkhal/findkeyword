@@ -6,7 +6,7 @@ import {
     MonitorIcon,
     PlusIcon,
     ZapIcon,
-    GlobeIcon,
+    RefreshCcwIcon,
 } from "lucide-react";
 
 import { useQuery } from "@/hooks/use-query";
@@ -122,7 +122,7 @@ export default function KeywordProfilesSidebar({ onApply, isInitialLoading, isLo
                             </div>
                         ))}
                         <Button disabled={isLoading || isInitialLoading || isForceLoading} onClick={handleOnApply} variant={'outline'} className="mt-2 w-full">
-                            {!isLoading ? <GlobeIcon /> : <Spinner />}
+                            {!isLoading ? <RefreshCcwIcon /> : <Spinner />}
                             <span>Apply Profiles</span>
                         </Button>
                     </> : (

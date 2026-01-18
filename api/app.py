@@ -5,9 +5,12 @@ from routes.youtube import youtube_blueprint
 from routes.health import health_blueprint
 from routes.x import x_blueprint
 from routes.search import search_blueprint
+from routes.sse import sse_blueprint
 
 def create_app():
     app = Flask(__name__)
+
+    app.register_blueprint(sse_blueprint, url_prefix="/events/sse")
 
     app.register_blueprint(health_blueprint, url_prefix="/api/health")
     app.register_blueprint(search_blueprint, url_prefix="/api/search")
