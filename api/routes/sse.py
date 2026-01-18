@@ -1,21 +1,41 @@
 from flask import Blueprint, Response, stream_with_context
-import redis, json
+import redis, json, time
+from lib.redis import redis_client
 
 sse_blueprint = Blueprint("sse", __name__)
 
-redis_client = redis.Redis(host="localhost", port=6379, db=0, decode_responses=True)
-
-@sse_blueprint.route("/<job_id>")
+@sse_blueprint.route("/events/sse/<job_id>")
 def events(job_id):
-    pubsub = redis_client.pubsub()
+    pubsub = redis_client.pubsub(ignore_subscribe_messages=True)
     pubsub.subscribe(f"scrape_log:{job_id}")
 
     def event_stream():
-        for message in pubsub.listen():
-            if message["type"] != "message":
-                continue
+        try:
+            while True:
+                message = pubsub.get_message()
+                if message and message["type"] == "message":
+                    data = message["data"]
+                    yield f"data: {data}\n\n"
 
-            data = message["data"]
-            yield f"data: {data}\n\n"
+                    try:
+                        obj = json.loads(data)
+                        if obj.get("done"):
+                            break
+                    except:
+                        pass
 
-    return Response(stream_with_context(event_stream()), mimetype="text/event-stream")
+                # keepalive setiap 1 detik
+                yield ":\n\n"
+                time.sleep(1)
+
+        finally:
+            pubsub.close()
+
+    return Response(
+        stream_with_context(event_stream()),
+        mimetype="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )

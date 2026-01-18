@@ -24,7 +24,7 @@ export default function Header({ onForceRefresh, isLoading }: IProps) {
                 </div>
                 <div>
                     <div className="flex flex-row gap-2">
-                        <SyncToggle onForceRefresh={onForceRefresh} isLoading={isLoading} />
+                        {/* <SyncToggle onForceRefresh={onForceRefresh} isLoading={isLoading} /> */}
                         <ThemeToggle />
                     </div>
                 </div>

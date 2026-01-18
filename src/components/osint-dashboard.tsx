@@ -8,8 +8,13 @@ import KeywordProfilesSidebar from "./keyword-profiles-sidebar";
 import { SearchResultsList } from "./search-result-list";
 
 import { useKeywordProfilesContext as useKeywordProfiles } from "@/context/keyword-profiles-context";
+import JobLogs from "./job-logs";
+
+const STORAGE_KEY = "osint_job_id";
 
 export function OsintDashboard() {
+  const [jobId, setJobId] = useState<string | null>(null);
+
   const [results, setResults] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isForceLoading, setIsForceLoading] = useState<boolean>(false);
@@ -17,23 +22,11 @@ export function OsintDashboard() {
 
   const { profiles } = useKeywordProfiles();
 
+  // 🔥 restore jobId after reload
   useEffect(() => {
-    if (!profiles || profiles.length === 0) return;
-
-    const fetchOnMount = async () => {
-      setIsInitialLoading(true);
-      try {
-        const response = await search(profiles);
-        setResults(response);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setIsInitialLoading(false);
-      }
-    };
-
-    fetchOnMount();
-  }, [profiles]);
+    const savedJobId = localStorage.getItem(STORAGE_KEY);
+    if (savedJobId) setJobId(savedJobId);
+  }, []);
 
   const handleOnApply = async () => {
     if (!profiles || profiles.length === 0) return;
@@ -41,7 +34,10 @@ export function OsintDashboard() {
     setIsLoading(true);
     try {
       const response = await search(profiles);
-      setResults(response);
+      setJobId(response.job_id);
+
+      // 🔥 save jobId
+      localStorage.setItem(STORAGE_KEY, response.job_id);
     } catch (error) {
       console.log(error);
     } finally {
@@ -55,7 +51,11 @@ export function OsintDashboard() {
     setIsForceLoading(true);
     try {
       const response = await search(profiles, { isForce: true });
-      setResults(response);
+
+      // 🔥 save jobId
+      localStorage.setItem(STORAGE_KEY, response.job_id);
+      setJobId(response.job_id);
+
     } catch (error) {
       console.log(error);
     } finally {
@@ -82,13 +82,31 @@ export function OsintDashboard() {
           {/* SIDEBAR */}
           <aside className="col-span-12 md:col-span-3">
             <div className="sticky top-28 space-y-4">
-              <KeywordProfilesSidebar onApply={handleOnApply} isLoading={isLoading} isInitialLoading={isInitialLoading} isForceLoading={isForceLoading} />
+              <KeywordProfilesSidebar
+                onApply={handleOnApply}
+                isLoading={isLoading}
+                isInitialLoading={isInitialLoading}
+                isForceLoading={isForceLoading}
+              />
             </div>
           </aside>
 
           {/* MAIN */}
           <main className="col-span-12 md:col-span-9 space-y-6">
-            <SearchResultsList results={results} isLoading={isLoading || isInitialLoading} />
+            {jobId && (
+              <JobLogs
+                jobId={jobId}
+                onJobDone={() => {
+                  setJobId(null);
+                  localStorage.removeItem(STORAGE_KEY);
+                }}
+              />
+            )}
+
+            <SearchResultsList
+              results={results}
+              isLoading={isLoading || isInitialLoading}
+            />
           </main>
         </div>
       </div>

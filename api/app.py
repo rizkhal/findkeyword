@@ -1,3 +1,6 @@
+import eventlet
+eventlet.monkey_patch()
+
 from flask import Flask
 from flask_cors import CORS
 
@@ -10,7 +13,7 @@ from routes.sse import sse_blueprint
 def create_app():
     app = Flask(__name__)
 
-    app.register_blueprint(sse_blueprint, url_prefix="/events/sse")
+    app.register_blueprint(sse_blueprint)
 
     app.register_blueprint(health_blueprint, url_prefix="/api/health")
     app.register_blueprint(search_blueprint, url_prefix="/api/search")
@@ -25,4 +28,5 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True, threaded=True)
+

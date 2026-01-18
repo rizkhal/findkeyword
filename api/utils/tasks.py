@@ -1,15 +1,16 @@
-import redis, json
-
+import logging
+import json
 from utils.celery import celery
+
+from routes.utils import build_x_params
 from scraper.youtube.app import run_youtube_scraper
 from scraper.x.app import run_x_scraper_sync
-from utils.logger import sse_log
-
-redis_client = redis.Redis(host="localhost", port=6379, db=0)
+from lib.redis import redis_client
+from utils.logger import RedisSSEHandler
 
 def log(job_id, msg, done=False):
     payload = {"msg": msg, "done": done}
-    redis_client.publish(job_id, json.dumps(payload))
+    redis_client.publish(f"scrape_log:{job_id}", json.dumps(payload))
 
 PLATFORMS = {
     "x": run_x_scraper_sync,
@@ -24,11 +25,35 @@ def scrape_task(platform, params):
         raise ValueError("Unsupported platform")
 
     log(job_id, f"Start scraping {platform}")
-    sse_log(job_id, f"Start scraping {platform}")
 
     result = PLATFORMS[platform](**params)
 
     log(job_id, f"Finished scraping. Total: {len(result)} items", done=True)
-    sse_log(job_id, f"Finished scraping. Total: {len(result)} items")
 
     return result
+
+@celery.task
+def scrape_all_task(items):
+    job_id = scrape_all_task.request.id
+
+    handler = RedisSSEHandler(job_id)
+    handler.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+    logging.getLogger().addHandler(handler)
+
+    for item in items:
+        platform, params = build_x_params(item)
+
+        if platform not in PLATFORMS:
+            log(job_id, f"Skipping unsupported platform: {platform}")
+            log(job_id, f"Skipping unsupported platform: {platform}")
+            continue
+
+        log(job_id, f"Start scraping {platform}")
+        result = PLATFORMS[platform](**params)
+        log(job_id, f"Finished scraping {platform}. Total: {len(result)} items")
+
+    log(job_id, "All platforms done", done=True)
+
+    logging.getLogger().removeHandler(handler)
+
+    return {"status": "done"}

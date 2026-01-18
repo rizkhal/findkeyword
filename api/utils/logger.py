@@ -1,15 +1,13 @@
-import redis
+import logging
 import json
-from datetime import datetime
+from lib.redis import redis_client
 
-redis_client = redis.Redis(host="localhost", port=6379, db=0, decode_responses=True)
+class RedisSSEHandler(logging.Handler):
+    def __init__(self, job_id):
+        super().__init__()
+        self.job_id = job_id
 
-def sse_log(job_id, message, done=False):
-    payload = {
-        "job_id": job_id,
-        "message": message,
-        "done": done,
-        "ts": datetime.now().isoformat()
-    }
-
-    redis_client.publish(f"scrape_log:{job_id}", json.dumps(payload))
+    def emit(self, record):
+        msg = self.format(record)
+        payload = json.dumps({"msg": msg, "done": False})
+        redis_client.publish(f"scrape_log:{self.job_id}", payload)
