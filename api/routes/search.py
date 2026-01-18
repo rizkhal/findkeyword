@@ -37,6 +37,8 @@ def get():
         .all()
     )
 
+    print("GET using DB:", db.bind.url)
+
     db.close()
 
     return jsonify([
