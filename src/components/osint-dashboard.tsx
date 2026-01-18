@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import Header from "./header";
+import Footer from "./footer";
 import JobLogs from "./job-logs";
 import JobList from "./job-list";
 import { search } from "@/services/search-service";
@@ -13,10 +14,8 @@ const STORAGE_KEY = "osint_job_id";
 
 export function OsintDashboard() {
   const [jobId, setJobId] = useState<string | null>(null);
-  const [data, setData] = useState(null);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
 
   const { profiles } = useKeywordProfiles();
 
@@ -66,6 +65,7 @@ export function OsintDashboard() {
                 onApply={handleOnApply}
                 isLoading={isLoading}
               />
+              <Footer />
             </div>
           </aside>
 

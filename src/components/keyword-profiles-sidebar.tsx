@@ -7,9 +7,10 @@ import {
     PlusIcon,
     ZapIcon,
     RefreshCcwIcon,
+    ShoppingCartIcon,
+    MusicIcon,
 } from "lucide-react";
 
-import { useQuery } from "@/hooks/use-query";
 import { useKeywordProfilesContext } from "@/context/keyword-profiles-context";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
@@ -22,9 +23,6 @@ import Spinner from "./spinner/spinner";
 interface IProps { isLoading: boolean; onApply: () => void; }
 
 export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
-    const { query, setQueryParam } = useQuery();
-    const sourceParam = query.get("source") ?? "all";
-
     const {
         profiles,
         setActiveProfileId,
@@ -35,10 +33,10 @@ export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
     const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
 
     const sources = [
-        { id: "all", name: "All", icon: ZapIcon },
-        { id: "x", name: "X / Twitter", icon: TwitterIcon },
-        { id: "youtube", name: "YouTube", icon: MonitorIcon },
-        // { id: "ecommerce", name: "E-commerce", icon: ShoppingCartIcon },
+        { id: "x", name: "X / Twitter", icon: TwitterIcon, active: true, },
+        { id: "youtube", name: "YouTube", icon: MonitorIcon, active: true, },
+        { id: "tiktok", name: "TikTok", icon: MusicIcon, active: false },
+        { id: "shopee", name: "Shopee", icon: ShoppingCartIcon, active: false },
     ] as const;
 
     const openCreate = () => {
@@ -60,22 +58,20 @@ export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
         <div className="space-y-4">
             {/* Sources */}
             <div className="p-4 border border-primary/20 bg-background/40">
-                <h2 className="text-sm font-mono tracking-wide text-primary">Sources</h2>
+                <h2 className="text-sm font-mono tracking-wide text-primary">Supported Sources</h2>
 
                 <div className="mt-3 space-y-2">
                     {sources.map((s) => {
                         const Icon = s.icon;
-                        const isActive = sourceParam === s.id;
 
                         return (
-                            <button
+                            <span
                                 key={s.id}
-                                className={cn("w-full text-left px-3 py-2 hover:bg-primary/10 flex items-center gap-2 font-mono text-sm", isActive && "bg-primary/10 border border-primary/20")}
-                                onClick={() => setQueryParam("source", s.id)}
+                                className={cn("w-full text-left px-3 py-2 flex items-center gap-2 font-mono text-sm", !s.active && 'text-muted-foreground')}
                             >
                                 <Icon className="w-4 h-4" />
                                 {s.name}
-                            </button>
+                            </span>
                         );
                     })}
                 </div>
