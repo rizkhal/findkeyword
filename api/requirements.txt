@@ -27,3 +27,5 @@ flask_cors
 twikit
 yt-dlp
 rich
+celery
+redis

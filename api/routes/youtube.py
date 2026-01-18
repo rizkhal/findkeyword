@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from scraper.youtube.app import run_youtube_scraper
+from utils.tasks import youtube_scrape_task
 
 youtube_blueprint = Blueprint("youtube", __name__)
 
@@ -14,5 +14,6 @@ def search():
     if not query:
         return jsonify({"error": "query is required"}), 400
 
-    result = run_youtube_scraper(query, max_results)
-    return jsonify(result), 200
+    task = youtube_scrape_task.delay(query, max_results);
+
+    return jsonify({"job_id": task.id}), 200
