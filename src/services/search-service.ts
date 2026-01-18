@@ -14,3 +14,11 @@ export async function search(
 
   return fetcher.post("/api/search/all", payload);
 }
+
+export async function get_all() {
+  return fetcher.get("/api/search/get");
+}
+
+export async function get_detail(job_id: string) {
+  return fetcher.get(`/api/search/detail/${job_id}`);
+}

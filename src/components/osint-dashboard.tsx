@@ -2,23 +2,21 @@
 
 import { useEffect, useState } from "react";
 
-import { search } from "@/services/search-service";
 import Header from "./header";
-import KeywordProfilesSidebar from "./keyword-profiles-sidebar";
-import { SearchResultsList } from "./search-result-list";
-
-import { useKeywordProfilesContext as useKeywordProfiles } from "@/context/keyword-profiles-context";
 import JobLogs from "./job-logs";
+import JobList from "./job-list";
+import { search } from "@/services/search-service";
+import KeywordProfilesSidebar from "./keyword-profiles-sidebar";
+import { useKeywordProfilesContext as useKeywordProfiles } from "@/context/keyword-profiles-context";
 
 const STORAGE_KEY = "osint_job_id";
 
 export function OsintDashboard() {
   const [jobId, setJobId] = useState<string | null>(null);
+  const [data, setData] = useState(null);
 
-  const [results, setResults] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isForceLoading, setIsForceLoading] = useState<boolean>(false);
-  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(false);
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
 
   const { profiles } = useKeywordProfiles();
 
@@ -45,24 +43,6 @@ export function OsintDashboard() {
     }
   };
 
-  const onForceRefresh = async () => {
-    if (!profiles || profiles.length === 0) return;
-
-    setIsForceLoading(true);
-    try {
-      const response = await search(profiles, { isForce: true });
-
-      // 🔥 save jobId
-      localStorage.setItem(STORAGE_KEY, response.job_id);
-      setJobId(response.job_id);
-
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsForceLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background text-foreground overflow-hidden">
       {/* Background */}
@@ -75,7 +55,7 @@ export function OsintDashboard() {
 
       {/* Content */}
       <div className="relative z-10">
-        <Header onForceRefresh={onForceRefresh} isLoading={isForceLoading} />
+        <Header />
 
         {/* MAIN LAYOUT */}
         <div className="max-w-7xl mx-auto px-4 grid grid-cols-12 gap-6 pt-4">
@@ -85,8 +65,6 @@ export function OsintDashboard() {
               <KeywordProfilesSidebar
                 onApply={handleOnApply}
                 isLoading={isLoading}
-                isInitialLoading={isInitialLoading}
-                isForceLoading={isForceLoading}
               />
             </div>
           </aside>
@@ -103,10 +81,7 @@ export function OsintDashboard() {
               />
             )}
 
-            <SearchResultsList
-              results={results}
-              isLoading={isLoading || isInitialLoading}
-            />
+            <JobList />
           </main>
         </div>
       </div>

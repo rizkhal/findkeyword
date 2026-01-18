@@ -1,41 +1,25 @@
-import sqlite3
-import json
-from datetime import datetime, timedelta
-from threading import Thread
+from sqlalchemy import create_engine, Column, Integer, String, DateTime, JSON
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+from datetime import datetime
 
-DB_PATH = "cache.db"
+DATABASE_URL = "sqlite:///./scraper.db"
+
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={"check_same_thread": False}
+)
+
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+class ScrapeResult(Base):
+    __tablename__ = "scrape_results"
+
+    id = Column(Integer, primary_key=True, index=True)
+    job_id = Column(String, index=True)
+    platform = Column(String, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    data = Column(JSON)
 
 def init_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS cache_table (
-            key TEXT PRIMARY KEY,
-            payload TEXT,
-            updated_at TEXT
-        )
-    """)
-    conn.commit()
-    conn.close()
-
-def set_cache(key, payload):
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute("""
-        INSERT OR REPLACE INTO cache_table (key, payload, updated_at)
-        VALUES (?, ?, ?)
-    """, (key, json.dumps(payload), datetime.utcnow().isoformat()))
-    conn.commit()
-    conn.close()
-
-def get_cache(key):
-    conn = sqlite3.connect(DB_PATH)
-    row = conn.execute("SELECT payload, updated_at FROM cache_table WHERE key = ?", (key,)).fetchone()
-    conn.close()
-
-    if not row:
-        return None
-
-    payload, updated_at = row
-    return {
-        "payload": json.loads(payload),
-        "updated_at": datetime.fromisoformat(updated_at)
-    }
+    Base.metadata.create_all(bind=engine)

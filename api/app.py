@@ -4,11 +4,14 @@ eventlet.monkey_patch()
 from flask import Flask
 from flask_cors import CORS
 
-from routes.youtube import youtube_blueprint
-from routes.health import health_blueprint
+from utils.db import init_db
 from routes.x import x_blueprint
-from routes.search import search_blueprint
 from routes.sse import sse_blueprint
+from routes.health import health_blueprint
+from routes.search import search_blueprint
+from routes.youtube import youtube_blueprint
+
+init_db()
 
 def create_app():
     app = Flask(__name__)

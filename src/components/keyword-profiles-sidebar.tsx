@@ -19,9 +19,9 @@ import KeywordProfileForm from "./keyword-profile-form";
 import { cn } from "@/lib/utils";
 import Spinner from "./spinner/spinner";
 
-interface IProps { isLoading: boolean; onApply: () => void; isForceLoading: boolean; isInitialLoading: boolean; }
+interface IProps { isLoading: boolean; onApply: () => void; }
 
-export default function KeywordProfilesSidebar({ onApply, isInitialLoading, isLoading, isForceLoading }: IProps) {
+export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
     const { query, setQueryParam } = useQuery();
     const sourceParam = query.get("source") ?? "all";
 
@@ -121,7 +121,7 @@ export default function KeywordProfilesSidebar({ onApply, isInitialLoading, isLo
                                 </button>
                             </div>
                         ))}
-                        <Button disabled={isLoading || isInitialLoading || isForceLoading} onClick={handleOnApply} variant={'outline'} className="mt-2 w-full">
+                        <Button disabled={isLoading} onClick={handleOnApply} variant={'outline'} className="mt-2 w-full">
                             {!isLoading ? <RefreshCcwIcon /> : <Spinner />}
                             <span>Apply Profiles</span>
                         </Button>

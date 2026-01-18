@@ -1,22 +1,33 @@
 import "./index.css";
 
-import { Toaster } from 'sonner';
+import { Toaster } from "sonner";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import { OsintDashboard } from "./components/osint-dashboard";
 import { KeywordProfilesProvider } from "./context/keyword-profiles-context";
 
-export function App() {
-  return <>
-    <KeywordProfilesProvider>
-      <OsintDashboard />
+import JobDetail from "./components/job-detail";
+import { OsintDashboard } from "./components/osint-dashboard";
 
-      <Toaster theme={'system'} toastOptions={{
-        style: {
-          borderRadius: 0
-        }
-      }} />
+export function App() {
+  return (
+    <KeywordProfilesProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<OsintDashboard />} />
+          <Route path="/job/:jobId" element={<JobDetail />} />
+        </Routes>
+
+        <Toaster
+          theme={"system"}
+          toastOptions={{
+            style: {
+              borderRadius: 0,
+            },
+          }}
+        />
+      </BrowserRouter>
     </KeywordProfilesProvider>
-  </>;
+  );
 }
 
 export default App;

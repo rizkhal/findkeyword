@@ -3,11 +3,10 @@ import { DotIcon } from "lucide-react"
 import Logo from "./logo"
 import ThemeToggle from "./theme-toggle"
 import BeepAnimation from "./beep-animation"
-import SyncToggle from "./sync-toggle"
 
-interface IProps { onForceRefresh: () => void, isLoading: boolean }
+interface IProps { isLoading?: boolean }
 
-export default function Header({ onForceRefresh, isLoading }: IProps) {
+export default function Header({ isLoading }: IProps) {
     return <header className="border-b border-b-primary-foreground sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 pt-4">
             <div className="flex flex-row items-center justify-between">
@@ -24,7 +23,6 @@ export default function Header({ onForceRefresh, isLoading }: IProps) {
                 </div>
                 <div>
                     <div className="flex flex-row gap-2">
-                        {/* <SyncToggle onForceRefresh={onForceRefresh} isLoading={isLoading} /> */}
                         <ThemeToggle />
                     </div>
                 </div>
