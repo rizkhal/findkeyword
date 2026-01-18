@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
-from scraper.youtube.app import search_youtube
+
+from scraper.youtube.app import run_youtube_scraper
 
 youtube_blueprint = Blueprint("youtube", __name__)
 
@@ -13,5 +14,5 @@ def search():
     if not query:
         return jsonify({"error": "query is required"}), 400
 
-    result = search_youtube(query, max_results)
+    result = run_youtube_scraper(query, max_results)
     return jsonify(result), 200

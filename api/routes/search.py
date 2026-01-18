@@ -1,13 +1,13 @@
 from flask import Blueprint, jsonify, request
+import httpx
 import json
 import asyncio
 from datetime import datetime, date
 from threading import Thread
 
-import httpx
-from scraper.x.app import run_x_scraper, RateLimitException
-from scraper.youtube.app import search_youtube
+from scraper.youtube.app import run_youtube_scraper
 from utils.db import init_db, get_cache, set_cache
+from scraper.x.app import run_x_scraper, RateLimitException
 
 search_blueprint = Blueprint("search", __name__)
 
@@ -58,7 +58,7 @@ def fetch_and_cache(item):
 
         elif source == "youtube":
             max_results = settings.get("max_results", 10)
-            result = search_youtube(query, max_results)
+            result = run_youtube_scraper(query, max_results)
             return {"source": "youtube", "query": query, "settings": settings, "data": result}
 
         else:
