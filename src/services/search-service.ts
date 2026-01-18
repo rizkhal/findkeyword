@@ -1,5 +1,5 @@
 import fetcher from "@/lib/fetcher";
-import type { KeywordProfile } from "@/hooks/use-keyword-profile";
+import type { KeywordProfile } from "@/hooks/use-keyword-profiles";
 
 export async function search(
   profiles: KeywordProfile[],

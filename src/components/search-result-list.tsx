@@ -1,6 +1,6 @@
 "use client";
 
-import { MonitorIcon, TwitterIcon } from "lucide-react";
+import { InboxIcon, MonitorIcon, TwitterIcon } from "lucide-react";
 import {
     Card,
     CardHeader,
@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import BeepAnimation from "./beep-animation";
 import { useQuery } from '@/hooks/use-query'
 import { useEffect } from "react";
+import Spinner from "./spinner/spinner";
 
 type YoutubeVideo = {
     id: string;
@@ -63,19 +64,20 @@ export function SearchResultsList({ results, isLoading }: IProps) {
     const { query } = useQuery();
     const sourceParam = query.get("source") ?? "all";
 
-    // 🚧 Loading state
     if (isLoading) {
         return (
-            <div className="p-6 border border-primary/20 bg-background/40 text-muted-foreground">
-                Loading results...
+            <div className="p-6 border flex justify-center items-center gap-2 border-primary/20 bg-background/40 text-muted-foreground">
+                <Spinner />
+                <span>Loading results...</span>
             </div>
         );
     }
 
     if (!results || results.length === 0) {
         return (
-            <div className="p-6 border border-primary/20 bg-background/40 text-muted-foreground">
-                No results yet. Try running a search.
+            <div className="p-6 border flex flex-col gap-2 items-center justify-center border-primary/20 bg-background/40 text-muted-foreground">
+                <InboxIcon size={28} />
+                <span>No results yet. Try running a search.</span>
             </div>
         );
     }

@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/select";
 
 import { sourceFields } from "@/constants/source-fields";
-import { type KeywordProfile, useKeywordProfiles } from "@/hooks/use-keyword-profile";
+import { type KeywordProfile } from "@/hooks/use-keyword-profiles";
+import { useKeywordProfilesContext as useKeywordProfiles } from '@/context/keyword-profiles-context'
+import Spinner from "./spinner/spinner";
 
 export default function KeywordProfileForm({
     profileId,
@@ -126,8 +128,9 @@ export default function KeywordProfileForm({
                 <h2 className="text-sm font-mono tracking-wide text-primary">
                     Keyword Profile
                 </h2>
-                <Button onClick={save} size="sm" disabled={isSaving}>
-                    {isSaving ? "Saving..." : "Save"}
+                <Button onClick={save} size="sm" disabled={isSaving} className="font-mono flex flex-row items-center">
+                    {isSaving ? <Spinner size={14} /> : null}
+                    {isSaving ? "Saving..." : "Save Profile"}
                 </Button>
             </div>
 

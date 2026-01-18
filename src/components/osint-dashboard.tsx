@@ -7,28 +7,28 @@ import Header from "./header";
 import KeywordProfilesSidebar from "./keyword-profiles-sidebar";
 import { SearchResultsList } from "./search-result-list";
 
-import { useKeywordProfiles } from "@/hooks/use-keyword-profile";
+import { useKeywordProfilesContext as useKeywordProfiles } from "@/context/keyword-profiles-context";
 
 export function OsintDashboard() {
   const [results, setResults] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isForceLoading, setIsForceLoading] = useState<boolean>(false);
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(false);
 
   const { profiles } = useKeywordProfiles();
 
-  // 👉 Fetch otomatis pas mounted
   useEffect(() => {
     if (!profiles || profiles.length === 0) return;
 
     const fetchOnMount = async () => {
-      setIsLoading(true);
+      setIsInitialLoading(true);
       try {
         const response = await search(profiles);
         setResults(response);
       } catch (error) {
         console.log(error);
       } finally {
-        setIsLoading(false);
+        setIsInitialLoading(false);
       }
     };
 
@@ -82,13 +82,13 @@ export function OsintDashboard() {
           {/* SIDEBAR */}
           <aside className="col-span-12 md:col-span-3">
             <div className="sticky top-28 space-y-4">
-              <KeywordProfilesSidebar onApply={handleOnApply} isLoading={isLoading} />
+              <KeywordProfilesSidebar onApply={handleOnApply} isLoading={isLoading} isInitialLoading={isInitialLoading} isForceLoading={isForceLoading} />
             </div>
           </aside>
 
           {/* MAIN */}
           <main className="col-span-12 md:col-span-9 space-y-6">
-            <SearchResultsList results={results} isLoading={isLoading} />
+            <SearchResultsList results={results} isLoading={isLoading || isInitialLoading} />
           </main>
         </div>
       </div>

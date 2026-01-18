@@ -7,21 +7,21 @@ import {
     PlusIcon,
     ZapIcon,
     GlobeIcon,
-    RefreshCcwIcon,
 } from "lucide-react";
 
-import { useKeywordProfiles } from "@/hooks/use-keyword-profile";
 import { useQuery } from "@/hooks/use-query";
+import { useKeywordProfilesContext } from "@/context/keyword-profiles-context";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 import KeywordProfileForm from "./keyword-profile-form";
 import { cn } from "@/lib/utils";
+import Spinner from "./spinner/spinner";
 
-interface IProps { isLoading: boolean; onApply: () => void }
+interface IProps { isLoading: boolean; onApply: () => void; isForceLoading: boolean; isInitialLoading: boolean; }
 
-export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
+export default function KeywordProfilesSidebar({ onApply, isInitialLoading, isLoading, isForceLoading }: IProps) {
     const { query, setQueryParam } = useQuery();
     const sourceParam = query.get("source") ?? "all";
 
@@ -29,7 +29,7 @@ export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
         profiles,
         setActiveProfileId,
         deleteProfile,
-    } = useKeywordProfiles();
+    } = useKeywordProfilesContext();
 
     const [isOpen, setIsOpen] = useState(false);
     const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
@@ -121,8 +121,8 @@ export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
                                 </button>
                             </div>
                         ))}
-                        <Button onClick={handleOnApply} variant={'outline'} className="mt-2 w-full">
-                            {!isLoading ? <GlobeIcon /> : <RefreshCcwIcon className="animate-spin" />}
+                        <Button disabled={isLoading || isInitialLoading || isForceLoading} onClick={handleOnApply} variant={'outline'} className="mt-2 w-full">
+                            {!isLoading ? <GlobeIcon /> : <Spinner />}
                             <span>Apply Profiles</span>
                         </Button>
                     </> : (
@@ -145,11 +145,13 @@ export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
 
                     <KeywordProfileForm
                         profileId={editingProfileId}
-                        onClose={() => setIsOpen(false)}
+                        onClose={() => {
+                            setIsOpen(false);
+                        }}
                     />
 
                     <DialogClose asChild>
-                        <Button variant="destructive" className="text-primary">
+                        <Button variant="destructive">
                             Close
                         </Button>
                     </DialogClose>
