@@ -14,6 +14,14 @@ DEFAULT_NUM_DAYS = 2
 cookies_file = "cookies.json"
 folder_path = os.path.join(os.getcwd(), "images")
 
+class RateLimitException(Exception):
+    def __init__(self, retry_after=None, message="Rate limited"):
+        self.retry_after = retry_after
+        super().__init__(message)
+
+class ConnectionException(Exception):
+    def __init__(self, message="Connection failed"):
+        super().__init__(message)
 
 async def get_tweets(client, query, tweets):
     if tweets is None:
@@ -97,10 +105,12 @@ async def run_x_scraper(
                 tweets = await get_tweets(client, search_query, tweets)
             except TooManyRequests as e:
                 reset = datetime.fromtimestamp(e.rate_limit_reset)
-                sleep_time = max(0, (reset - datetime.now()).total_seconds())
-                print(f"Rate limited. Sleeping {int(sleep_time)}s")
-                await asyncio.sleep(sleep_time)
-                continue
+                retry_after = max(0, int((reset - datetime.now()).total_seconds()))
+                print(f"Rate limited. Retry after {int(retry_after)}s")
+                raise RateLimitException(retry_after=retry_after)
+            
+            except ConnectionError as e:
+                raise ConnectionException(str(e))
 
             if not tweets:
                 break
