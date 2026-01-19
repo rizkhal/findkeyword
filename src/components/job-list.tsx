@@ -3,36 +3,23 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { get_all } from "@/services/search-service";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import Spinner from "./spinner/spinner";
+import { Card } from "@/components/ui/card";
+import { get_all } from "@/services/search-service";
 
-type JobSummary = {
+export type JobSummary = {
     items: number;
     job_id: string;
     last_updated: string;
 };
 
-export default function JobList() {
-    const [jobs, setJobs] = useState<JobSummary[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
+interface IProps {
+    isLoading: boolean;
+    jobs: JobSummary[]
+}
 
+export default function JobList({ isLoading, jobs }: IProps) {
     const navigate = useNavigate();
-
-    useEffect(() => {
-        fetchJobs();
-    }, []);
-
-    async function fetchJobs() {
-        setIsLoading(true);
-        try {
-            const res = await get_all();
-            setJobs(res);
-        } finally {
-            setIsLoading(false);
-        }
-    }
 
     function onSelectJob(job_id: string) {
         navigate(`/job/${job_id}`);
@@ -55,7 +42,7 @@ export default function JobList() {
                     <div className="p-4 flex justify-between">
                         <div className="font-mono text-sm">{j.job_id.slice(0, 8)}...</div>
                         <div className="text-xs text-muted-foreground">
-                            {j.items} items • {new Date(j.last_updated).toLocaleString()}
+                            {j.items} platforms • {new Date(j.last_updated).toLocaleString()}
                         </div>
                     </div>
                 </Card>

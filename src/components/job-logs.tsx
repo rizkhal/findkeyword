@@ -19,7 +19,7 @@ export default function JobLogs({
 
     useEffect(() => {
         const last = logs[logs.length - 1];
-        if (last?.includes('"done": true')) {
+        if (last?.includes('All platforms done')) {
             onJobDone?.();
         }
     }, [logs]);

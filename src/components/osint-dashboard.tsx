@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import Header from "./header";
 import Footer from "./footer";
 import JobLogs from "./job-logs";
-import JobList from "./job-list";
-import { search } from "@/services/search-service";
+import JobList, { type JobSummary } from "./job-list";
+import { get_all, search } from "@/services/search-service";
 import KeywordProfilesSidebar from "./keyword-profiles-sidebar";
 import { useKeywordProfilesContext as useKeywordProfiles } from "@/context/keyword-profiles-context";
 
@@ -14,16 +14,35 @@ const STORAGE_KEY = "osint_job_id";
 
 export function OsintDashboard() {
   const [jobId, setJobId] = useState<string | null>(null);
+  const [jobs, setJobs] = useState<JobSummary[]>([]);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const { profiles } = useKeywordProfiles();
 
+  async function fetchJobs() {
+    setIsLoading(true);
+    try {
+      const res = await get_all();
+      setJobs(res);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   // 🔥 restore jobId after reload
   useEffect(() => {
+    fetchJobs();
+
     const savedJobId = localStorage.getItem(STORAGE_KEY);
     if (savedJobId) setJobId(savedJobId);
   }, []);
+
+  const handleOnComplete = () => {
+    fetchJobs();
+    setJobId(null);
+    localStorage.removeItem(STORAGE_KEY);
+  }
 
   const handleOnApply = async () => {
     if (!profiles || profiles.length === 0) return;
@@ -74,14 +93,11 @@ export function OsintDashboard() {
             {jobId && (
               <JobLogs
                 jobId={jobId}
-                onJobDone={() => {
-                  setJobId(null);
-                  localStorage.removeItem(STORAGE_KEY);
-                }}
+                onJobDone={handleOnComplete}
               />
             )}
 
-            <JobList />
+            <JobList jobs={jobs} isLoading={isLoading} />
           </main>
         </div>
       </div>

@@ -58,7 +58,7 @@ export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
         <div className="space-y-4">
             {/* Sources */}
             <div className="p-4 border border-primary/20 bg-background/40">
-                <h2 className="text-sm font-mono tracking-wide text-primary">Supported Sources</h2>
+                <h2 className="text-sm font-mono tracking-wide text-primary">Supported platforms</h2>
 
                 <div className="mt-3 space-y-2">
                     {sources.map((s) => {
@@ -81,7 +81,7 @@ export default function KeywordProfilesSidebar({ onApply, isLoading }: IProps) {
             <div className="p-4 border border-primary/20 bg-background/40">
                 <div className="flex items-center justify-between">
                     <h2 className="text-sm font-mono tracking-wide text-primary">
-                        Keyword Profiles
+                        Keyword profiles
                     </h2>
                     {profiles.length ? <Button size={'icon-sm'} variant="outline" onClick={openCreate}>
                         <PlusIcon className="w-4 h-4" />
