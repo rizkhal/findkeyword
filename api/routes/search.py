@@ -7,6 +7,15 @@ from utils.db import SessionLocal, ScrapeResult
 search_blueprint = Blueprint("search", __name__)
 
 
+@search_blueprint.route("/debug-db", methods=["GET"])
+def debug_db():
+    db = SessionLocal()
+    url = str(db.bind.url)
+    db.close()
+
+    return {"db": url}, 200
+
+
 @search_blueprint.route("/all", methods=["POST"])
 def search():
     body = request.get_json(silent=True) or []
