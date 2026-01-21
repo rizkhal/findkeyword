@@ -1,6 +1,6 @@
 from flask import Blueprint, Response, stream_with_context
-import redis, json, time
-from lib.redis import redis_client
+import json, time
+from config.redis import redis_client
 
 sse_blueprint = Blueprint("sse", __name__)
 

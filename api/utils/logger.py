@@ -1,6 +1,6 @@
 import logging
 import json
-from lib.redis import redis_client
+from config.redis import redis_client
 
 class RedisSSEHandler(logging.Handler):
     def __init__(self, job_id):

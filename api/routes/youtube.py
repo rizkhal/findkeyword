@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from utils.tasks import scrape_task
+from jobs.scraper import scrape_task
 
 youtube_blueprint = Blueprint("youtube", __name__)
 

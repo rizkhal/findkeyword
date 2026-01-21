@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 from datetime import date
 
-from utils.tasks import scrape_task
+from jobs.scraper import scrape_task
 
 x_blueprint = Blueprint("x", __name__)
 

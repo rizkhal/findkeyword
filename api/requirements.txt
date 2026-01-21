@@ -22,6 +22,8 @@ typing_extensions==4.12.2
 tzdata==2025.1
 tzlocal==5.3
 webvtt-py==0.5.1
+pymysql
+python-dotenv
 sqlalchemy
 gunicorn
 eventlet
