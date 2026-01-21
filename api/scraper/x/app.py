@@ -11,20 +11,22 @@ from .exception import RateLimitException, ConnectionException
 
 DEFAULT_START_DATE = date.today().isoformat()
 DEFAULT_NUM_DAYS = 1
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-cookies_file = "cookies.json"
-folder_path = os.path.join(os.getcwd(), "images")
+COOKIES_FILE = os.path.join(BASE_DIR, "cookies.json")
+
+MEDIA_PATH = os.path.join(BASE_DIR, "images")
 
 
 def load_cookies_or_fail(client):
-    if not os.path.exists(cookies_file):
+    if not os.path.exists(COOKIES_FILE):
         raise RuntimeError(
             "cookies.json not found. "
             "Login via browser and export cookies first."
         )
 
     print(f"{datetime.now()} - Loading cookies")
-    client.load_cookies(cookies_file)
+    client.load_cookies(COOKIES_FILE)
 
 
 async def retry_async(
@@ -112,7 +114,7 @@ async def run_x_scraper(
     num_days: int,
     download_media_flag: bool,
 ):
-    os.makedirs(folder_path, exist_ok=True)
+    os.makedirs(MEDIA_PATH, exist_ok=True)
 
     client = Client(language="en-US")
     load_cookies_or_fail(client)
@@ -159,7 +161,7 @@ async def run_x_scraper(
 
                 if download_media_flag and getattr(t, "media", None):
                     for i, media in enumerate(t.media):
-                        path = os.path.join(folder_path, f"{tweet_count}_{i}.jpg")
+                        path = os.path.join(MEDIA_PATH, f"{tweet_count}_{i}.jpg")
                         await download_media(media, path, image_paths)
 
                 daily.append({
