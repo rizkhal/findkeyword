@@ -12,6 +12,7 @@ def search():
         return jsonify({"error": "keyword is required"}), 400
 
     try:
+        print('keyword', keyword)
         data = shopee_search_full(keyword, limit)
     except Exception as e:
         return jsonify({

@@ -13,11 +13,12 @@ def safe_get(d, *keys, default=None):
         d = d.get(k, default)
     return d
 
-
 def shopee_search_full(keyword: str, limit: int = 10):
     results = []
 
+    print("PLAYWRIGHT START")
     with sync_playwright() as p:
+        print("PLAYWRIGHT INIT OK")
         browser = p.chromium.launch(headless=True)
         context = browser.new_context(
             locale="id-ID",
@@ -169,6 +170,7 @@ def shopee_search_full(keyword: str, limit: int = 10):
             page.off("response", capture_item)
             page.off("response", capture_shop)
 
+        print("BROWSER LAUNCHED")
         browser.close()
 
     return results
